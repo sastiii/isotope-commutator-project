@@ -10,24 +10,7 @@ let level=0,map=[],player,targets,exit,drone,running=false,energy=100,elapsed=0,
 function beep(f=440){if(!sound)return;try{audio ||= new (AudioContext||webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=.035;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.09)}catch(e){}}
 function load(n){level=n;let d=levels[level];map=d.map.map(r=>r.split('').map(Number));player={x:d.player[0],y:d.player[1]};targets=d.targets.map(([x,y])=>({x,y,on:false}));exit={x:d.exit[0],y:d.exit[1]};drone={...d.drone,dir:1};energy=100;elapsed=0;start=performance.now();running=true;$('levelLabel').textContent='LEVEL '+(level+1);$('hintText').textContent='Activate every glowing commutator.';$('overlay').classList.add('hidden');hud()}
 function wall(x,y){return !map[y]||map[y][x]!==0}
-function move(dx,dy)
-function move(dx, dy) {
-    if (!running) return;
-
-    const newX = player.x + dx;
-    const newY = player.y + dy;
-
-    // Check wall collision
-    if (wall(newX, newY)) return;
-
-    // Update player position
-    player.x = newX;
-    player.y = newY;
-
-    draw();
-    hud();
-}
-{if(!running)return;let x=player.x+dx,y=player.y+dy;if(!wall(x,y)){player.x=x;player.y=y;beep(220);if(x===exit.x&&y===exit.y){if(targets.every(t=>t.on))win();else $('hintText').textContent='Exit locked: activate every commutator.'}}}
+function move(dx,dy){if(!running)return;let x=player.x+dx,y=player.y+dy;if(!wall(x,y)){player.x=x;player.y=y;beep(220);if(x===exit.x&&y===exit.y){if(targets.every(t=>t.on))win();else $('hintText').textContent='Exit locked: activate every commutator.'}}}
 function interact(){if(!running)return;let t=targets.find(t=>!t.on&&Math.abs(t.x-player.x)+Math.abs(t.y-player.y)<=1);if(t){t.on=true;beep(700);hud();$('hintText').textContent=targets.every(t=>t.on)?'All targets active. Reach the exit!':'Commutator activated. Find the next one.'}else $('hintText').textContent='Move next to a glowing terminal and press E.'}
 function hud(){$('targetStat').textContent=targets.filter(t=>t.on).length+' / '+targets.length;$('energyStat').textContent=Math.round(energy)+'%';$('progressBar').style.width=(targets.filter(t=>t.on).length/targets.length*100)+'%'}
 function overlay(title,msg,button,fn){$('overlayTitle').textContent=title;$('overlayText').textContent=msg;$('mainBtn').textContent=button;$('mainBtn').onclick=fn;$('overlay').classList.remove('hidden')}
