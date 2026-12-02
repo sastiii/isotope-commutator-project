@@ -4,20 +4,30 @@ const $=id=>document.getElementById(id);
 const TILE=40,COLS=24,ROWS=15;
 const levels=[
 {map:["111111111111111111111111","100000000000000000000001","101111011111011111011101","100001000001000001000001","111101111101111101011101","100100000100000001000001","101101110111011111110101","100001000000000000000001","101111011111011111011101","100000010000010000010001","111011110111110111110101","100010000100000100000001","101110111101110111011101","100000000000000000000001","111111111111111111111111"],player:[1,1],targets:[[10,3],[20,11]],exit:[22,13],drone:{x:17,y:7,min:14,max:21,speed:2.1}},
-{map:["111111111111111111111111","100000000000000000000001","101110111011101110111101","100010001000100010000001","111010101110101011101101","100000100000100000100001","101110111011101110101101","100000000000000000000001","101101110111011101110101","100100000100000100000001","110111010111011101011101","100000010000010000010001","101110111011101110111101","100000000000000000000001","111111111111111111111111"],player:[1,1],targets:[[8,5],[18,9],[21,3]],exit:[22,13],drone:{x:12,y:7,min:9,max:17,speed:2.8}} /* Phase 3 - Player Character */
-
-player = {
-    x: 2,
-    y: 2,
-    color: "#36e0d0",
-    size: TILE * 0.65
-};
+{map:["111111111111111111111111","100000000000000000000001","101110111011101110111101","100010001000100010000001","111010101110101011101101","100000100000100000100001","101110111011101110101101","100000000000000000000001","101101110111011101110101","100100000100000100000001","110111010111011101011101","100000010000010000010001","101110111011101110111101","100000000000000000000001","111111111111111111111111"],player:[1,1],targets:[[8,5],[18,9],[21,3]],exit:[22,13],drone:{x:12,y:7,min:9,max:17,speed:2.8}} 
 ];
 let level=0,map=[],player,targets,exit,drone,running=false,energy=100,elapsed=0,start=0,last=0,sound=true,audio;
 function beep(f=440){if(!sound)return;try{audio ||= new (AudioContext||webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=.035;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.09)}catch(e){}}
 function load(n){level=n;let d=levels[level];map=d.map.map(r=>r.split('').map(Number));player={x:d.player[0],y:d.player[1]};targets=d.targets.map(([x,y])=>({x,y,on:false}));exit={x:d.exit[0],y:d.exit[1]};drone={...d.drone,dir:1};energy=100;elapsed=0;start=performance.now();running=true;$('levelLabel').textContent='LEVEL '+(level+1);$('hintText').textContent='Activate every glowing commutator.';$('overlay').classList.add('hidden');hud()}
 function wall(x,y){return !map[y]||map[y][x]!==0}
-function move(dx,dy){if(!running)return;let x=player.x+dx,y=player.y+dy;if(!wall(x,y)){player.x=x;player.y=y;beep(220);if(x===exit.x&&y===exit.y){if(targets.every(t=>t.on))win();else $('hintText').textContent='Exit locked: activate every commutator.'}}}
+function move(dx,dy)
+function move(dx, dy) {
+    if (!running) return;
+
+    const newX = player.x + dx;
+    const newY = player.y + dy;
+
+    // Check wall collision
+    if (wall(newX, newY)) return;
+
+    // Update player position
+    player.x = newX;
+    player.y = newY;
+
+    draw();
+    hud();
+}
+{if(!running)return;let x=player.x+dx,y=player.y+dy;if(!wall(x,y)){player.x=x;player.y=y;beep(220);if(x===exit.x&&y===exit.y){if(targets.every(t=>t.on))win();else $('hintText').textContent='Exit locked: activate every commutator.'}}}
 function interact(){if(!running)return;let t=targets.find(t=>!t.on&&Math.abs(t.x-player.x)+Math.abs(t.y-player.y)<=1);if(t){t.on=true;beep(700);hud();$('hintText').textContent=targets.every(t=>t.on)?'All targets active. Reach the exit!':'Commutator activated. Find the next one.'}else $('hintText').textContent='Move next to a glowing terminal and press E.'}
 function hud(){$('targetStat').textContent=targets.filter(t=>t.on).length+' / '+targets.length;$('energyStat').textContent=Math.round(energy)+'%';$('progressBar').style.width=(targets.filter(t=>t.on).length/targets.length*100)+'%'}
 function overlay(title,msg,button,fn){$('overlayTitle').textContent=title;$('overlayText').textContent=msg;$('mainBtn').textContent=button;$('mainBtn').onclick=fn;$('overlay').classList.remove('hidden')}
